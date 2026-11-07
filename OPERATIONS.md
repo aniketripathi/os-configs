@@ -8,7 +8,7 @@ This document provides a quick reference of essential commands for managing the 
 
 - [1. Apps and Utilities](#1-apps-and-utilities)
 - [2. Snapper](#2-snapper)
-- [3. Backup Related Commands](#3-backup-related-commands)
+- [3. Backup and Restore Operations](#3-backup-and-restore-operations)
   - [3.1 Command Aliases](#31-command-aliases)
   - [3.2 Customizing Background Timers](#32-customizing-background-timers)
   - [3.3 Backup Script](#33-backup-script)
@@ -83,7 +83,17 @@ Below is a summary of the key tools and utilities referenced in this guide:
 
 ---
 
-### 3. Backup Related Commands
+### 3. Backup and Restore Operations
+
+`os-configs` is a bidirectional framework with two distinct operational workflows:
+
+- **Backup Workflow (Live System ➔ Repository ➔ Cloud):**
+  - **Purpose:** Continuous configuration protection and pre-upgrade state capture.
+  - **Mechanisms:** [`user-configs/custom/bin/backup-configs.sh`](user-configs/custom/bin/backup-configs.sh), `os-configs-sync-now`, or automated weekly user timers. Reads [sync-manifest.conf](framework/configs/sync-manifest.conf), copies modified files from `~` and `/etc/` into `user-configs/`, and pushes changes to GitHub and Google Drive.
+  - **Permissions Requirement:** User automation services (`systemctl --user`) run without root privileges. All `/etc/` configuration files listed under `[system]` in `sync-manifest.conf` must adhere to standard `644` (`root:root`) permissions so the backup process can read them without `sudo`.
+- **Restore Workflow (Repository ➔ Live System):**
+  - **Purpose:** Post-installation setup or disaster recovery.
+  - **Mechanisms:** [`framework/scripts/restore-configs.sh`](framework/scripts/restore-configs.sh). Deploys tracked configs from `user-configs/` back to `~` and `/etc/`, installs packages from `packages.conf`, applies correct tier permissions (`644`/`755` for `/etc/`, `640`/`750` for home), and configures system services.
 
 #### 3.1 Command Aliases
 

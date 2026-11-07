@@ -19,10 +19,30 @@ parse_bench_args "cpu" "$@"
 # --- PRIVILEGE CHECK ---
 ensure_root
 
-# --- CONSTANTS ---
-readonly RESULT_FILE="${OUT_DIR}/${OUT_PREFIX}_results.txt"
-readonly CSV_FILE="${OUT_DIR}/${OUT_PREFIX}_data.csv"
-readonly TMP_BENCH_FILE="/tmp/${OUT_PREFIX}_7z.txt"
+# --- STAGING & PATH CONSTANTS ---
+BASE_TMP="${TEMP:-${TMPDIR:-}}"
+if [ -z "$BASE_TMP" ] || [ ! -d "$BASE_TMP" ]; then
+    if [ -d "/mnt/temp" ]; then
+        BASE_TMP="/mnt/temp"
+    else
+        BASE_TMP="/tmp"
+    fi
+fi
+readonly STAGE_DIR="${BASE_TMP}/${OUT_PREFIX}_$$"
+mkdir -p "$STAGE_DIR"
+
+readonly RESULT_FILE="${STAGE_DIR}/results.txt"
+readonly CSV_FILE="${STAGE_DIR}/data.csv"
+readonly TMP_BENCH_FILE="${STAGE_DIR}/7z_workload.txt"
+
+DAYSTAMP=$(date '+%Y-%m-%d')
+readonly DATED_RESULT="${OUT_DIR}/${OUT_PREFIX}_${DAYSTAMP}_results.txt"
+readonly DATED_CSV="${OUT_DIR}/${OUT_PREFIX}_${DAYSTAMP}_data.csv"
+readonly CANONICAL_RESULT="${OUT_DIR}/${OUT_PREFIX}_results.txt"
+readonly CANONICAL_CSV="${OUT_DIR}/${OUT_PREFIX}_data.csv"
+
+BENCH_COMPLETED=false
+RESTORED=false
 
 # --- TOOL DEPENDENCY CHECK ---
 readonly REQUIRED_TOOLS=(sensors cpupower 7z bc awk grep top nproc)
@@ -81,18 +101,24 @@ _orig_max_khz=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq 2>/dev
 ORIG_MAX_FREQ="$(( _orig_max_khz / 1000 ))MHz"
 
 restore_state() {
-    echo -e "\n[Restore] Resetting to original state..." | tee -a "$RESULT_FILE"
+    if [ "$RESTORED" = true ]; then
+        return
+    fi
+    RESTORED=true
+    echo -e "\n[Restore] Resetting to original state..."
     echo "$ORIG_BOOST" > /sys/devices/system/cpu/cpufreq/boost 2>/dev/null || true
     cpupower frequency-set -u "$ORIG_MAX_FREQ" > /dev/null 2>&1 || true
     for f in /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do
         echo "$ORIG_EPP" > "$f" 2>/dev/null || true
     done
-    echo "[Restore] ✅ System restored." | tee -a "$RESULT_FILE"
-    bench_fix_ownership "$RESULT_FILE" "$CSV_FILE" "$OUT_DIR"
+    echo "[Restore] ✅ System restored."
+    if [ "$BENCH_COMPLETED" = false ]; then
+        rm -rf "$STAGE_DIR" 2>/dev/null || true
+    fi
 }
 
 cleanup_and_exit() {
-    echo -e "\n\n⚠️ Benchmark aborted by user (Ctrl+C). Terminating all workloads..." | tee -a "$RESULT_FILE"
+    echo -e "\n\n⚠️ Benchmark aborted by user (Ctrl+C). Terminating all workloads..." >&2
     pkill -P $$ 2>/dev/null || true
     kill $(jobs -p) 2>/dev/null || true
     restore_state
@@ -366,6 +392,19 @@ grep -E "TEST: |┌─ Start Temp|├─ Peak Temp|├─ Peak Pkg Pwr|├─ 7z
 echo -e "\n✅ ALL BENCHMARKS COMPLETED SUCCESSFULLY." | tee -a "$RESULT_FILE"
 echo "============================================================" | tee -a "$RESULT_FILE"
 echo " Data saved to:" | tee -a "$RESULT_FILE"
-echo " 📄 Log: $RESULT_FILE" | tee -a "$RESULT_FILE"
-echo " 📊 CSV: $CSV_FILE" | tee -a "$RESULT_FILE"
+echo " 📄 Log (Dated)    : $DATED_RESULT" | tee -a "$RESULT_FILE"
+echo " 📄 Log (Latest)   : $CANONICAL_RESULT" | tee -a "$RESULT_FILE"
+echo " 📊 CSV (Dated)    : $DATED_CSV" | tee -a "$RESULT_FILE"
+echo " 📊 CSV (Latest)   : $CANONICAL_CSV" | tee -a "$RESULT_FILE"
 echo "============================================================" | tee -a "$RESULT_FILE"
+
+# Commit staged outputs to output directory
+mkdir -p "$OUT_DIR"
+cp -f "$RESULT_FILE" "$DATED_RESULT"
+cp -f "$RESULT_FILE" "$CANONICAL_RESULT"
+cp -f "$CSV_FILE" "$DATED_CSV"
+cp -f "$CSV_FILE" "$CANONICAL_CSV"
+bench_fix_ownership "$DATED_RESULT" "$DATED_CSV" "$CANONICAL_RESULT" "$CANONICAL_CSV" "$OUT_DIR"
+
+BENCH_COMPLETED=true
+rm -rf "$STAGE_DIR" 2>/dev/null || true

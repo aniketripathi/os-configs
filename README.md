@@ -84,10 +84,10 @@ os-configs/
 
 #### 1.2 Permissions & Ownership Policy
 
-To maintain a secure and consistent environment, the framework enforces file creation permission policies using a `umask 027` configuration:
+To maintain a secure environment while ensuring seamless background automation, the framework enforces a clear tier-based permission and ownership policy:
 
-- **Umask Policy**: The `umask 027` is globally configured at the top of `layout.env` (for all script operations) and `custom/.profile` (for user sessions). This automatically ensures that any new directory is created with `750` permissions and any new file is created with `640` permissions.
-- **System Configurations**: System files and directories restored under `/etc/` are set to default permissions (directories: `750`, files: `640`) and owned by `root:root`.
+- **User Configurations & Dotfiles (`~/`, `keys/`, repo)**: A global `umask 027` is enforced at the top of `layout.env` (for script execution) and `custom/.profile` (for user shell sessions). This ensures that user directories are created with `750` (`rwxr-x---`) permissions, user files with `640` (`rw-r-----`), and private SSH keys with `600` (`rw-------`). This prevents other unprivileged local users from inspecting personal configs or repositories.
+- **System Configurations (`/etc/`)**: System configuration files deployed under `/etc/` are owned by `root:root` and follow standard Linux system permissions: directories are set to `755` (`rwxr-xr-x`) and configuration files are set to `644` (`rw-r--r--`). Because system configurations contain no credentials, world-readability ensures unprivileged desktop sessions, system monitors, and user-level background synchronization timers (`systemctl --user`) can inspect and back up system settings without requiring elevated `sudo` privileges.
 
 ---
 

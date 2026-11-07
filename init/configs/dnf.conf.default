@@ -1,8 +1,8 @@
 # see `man dnf.conf` for options and defaults
 
 [main]
-# Select the fastest mirror from Fedora's mirrorlist
-fastestmirror=True
+# Disable fastestmirror to use MirrorManager bandwidth weighting instead of ping latency
+fastestmirror=False
 # Allow up to 12 concurrent package downloads
 max_parallel_downloads=12
 # Default to Yes for all user prompts (useful for script execution)

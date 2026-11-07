@@ -125,7 +125,7 @@ print_status() {
     esac
 }
 
-# Apply standard permissions & ownership (750 dirs, 640 files).
+# Apply standard permissions & ownership (755/644 for system, 750/640 for user).
 # System path: always called as root, so no sudo needed.
 apply_default_permissions() {
     local target="$1"
@@ -134,9 +134,9 @@ apply_default_permissions() {
     if [[ "$is_system" == "true" ]]; then
         chown root:root "$target"
         if [[ -d "$target" ]]; then
-            chmod 750 "$target"
+            chmod 755 "$target"
         else
-            chmod 640 "$target"
+            chmod 644 "$target"
         fi
         if command -v restorecon > /dev/null 2>&1; then
             restorecon -R "$target"

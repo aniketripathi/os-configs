@@ -1,0 +1,118 @@
+============================================================
+ DYNAMIC GPU CUDA BENCHMARK & TELEMETRY
+ Saturday 07 November 2026 04:46:35 PM IST
+ GPU  : NVIDIA GeForce RTX 3050 Laptop GPU
+ VRAM : 4096 MB GDDR6
+ Host : Linux-PC | Driver: 615.78.08
+ Mode : performance
+ Tests Scheduled: 5 Targets (1200 1450 1650 1900 2100 MHz)
+============================================================
+
+[Stage 1: Memory & PCIe Bus Bandwidth Test]
+ • PCIe Host-to-Device Bandwidth : 6.05 GB/s
+ • Dedicated GDDR6 VRAM Speed     : 171.18 GB/s
+
+⏳ Cooldown 60s before: Target: 1200MHz (Quiet Floor)
+   End of cooldown — GPU: 39°C (was: 43°C)
+
+============================================================
+ TEST: 1200 MHz (Quiet Floor)
+============================================================
+   Pre-test — GPU: 39°C | Clock: 210 MHz
+   Starting CUDA compute benchmark (120s)...
+
+   ┌─ Start Temp    : 39°C
+   ├─ Peak Temp     : 50°C
+   ├─ End Temp      : 50°C
+   ├─ Peak Power    : 20.07W
+   ├─ Avg Power     : 19.79W
+   ├─ FP32 Compute  : 2843.81 GFLOPS
+   └─ Efficiency    : 143.6 GF/W
+
+⏳ Cooldown 60s before: Target: 1450MHz (Cap)
+   End of cooldown — GPU: 43°C (was: 49°C)
+
+============================================================
+ TEST: 1450 MHz (Cap)
+============================================================
+   Pre-test — GPU: 43°C | Clock: 210 MHz
+   Starting CUDA compute benchmark (120s)...
+
+   ┌─ Start Temp    : 43°C
+   ├─ Peak Temp     : 51°C
+   ├─ End Temp      : 50°C
+   ├─ Peak Power    : 24.76W
+   ├─ Avg Power     : 24.33W
+   ├─ FP32 Compute  : 3430.20 GFLOPS
+   └─ Efficiency    : 140.9 GF/W
+
+⏳ Cooldown 60s before: Target: 1650MHz (Cap)
+   End of cooldown — GPU: 43°C (was: 49°C)
+
+============================================================
+ TEST: 1650 MHz (Cap)
+============================================================
+   Pre-test — GPU: 43°C | Clock: 210 MHz
+   Starting CUDA compute benchmark (120s)...
+
+   ┌─ Start Temp    : 43°C
+   ├─ Peak Temp     : 55°C
+   ├─ End Temp      : 54°C
+   ├─ Peak Power    : 31.02W
+   ├─ Avg Power     : 30.78W
+   ├─ FP32 Compute  : 3909.76 GFLOPS
+   └─ Efficiency    : 127.0 GF/W
+
+⏳ Cooldown 60s before: Target: 1900MHz (Cap)
+   End of cooldown — GPU: 44°C (was: 52°C)
+
+============================================================
+ TEST: 1900 MHz (Cap)
+============================================================
+   Pre-test — GPU: 44°C | Clock: 210 MHz
+   Starting CUDA compute benchmark (120s)...
+
+   ┌─ Start Temp    : 44°C
+   ├─ Peak Temp     : 63°C
+   ├─ End Temp      : 63°C
+   ├─ Peak Power    : 47.53W
+   ├─ Avg Power     : 46.34W
+   ├─ FP32 Compute  : 4494.33 GFLOPS
+   └─ Efficiency    : 96.9 GF/W
+
+⏳ Cooldown 60s before: Target: 2100MHz (Full Dynamic Boost)
+   End of cooldown — GPU: 46°C (was: 59°C)
+
+============================================================
+ TEST: 2100 MHz (Full Dynamic Boost)
+============================================================
+   Pre-test — GPU: 46°C | Clock: 210 MHz
+   Starting CUDA compute benchmark (120s)...
+
+   ┌─ Start Temp    : 46°C
+   ├─ Peak Temp     : 67°C
+   ├─ End Temp      : 67°C
+   ├─ Peak Power    : 56.25W
+   ├─ Avg Power     : 55.47W
+   ├─ FP32 Compute  : 4643.88 GFLOPS
+   └─ Efficiency    : 83.7 GF/W
+
+============================================================
+ SUMMARY
+============================================================
+ Test                           Start°C   Peak°C    PeakPwr    FP32 Compute   Efficiency
+ ----                           -------    ------     -------    ------------   ----------
+ 1200 MHz (Quiet Floor)         39°C       50°C       20.07W     2843.81 GF     143.6     
+ 1450 MHz (Cap)                 43°C       51°C       24.76W     3430.20 GF     140.9     
+ 1650 MHz (Cap)                 43°C       55°C       31.02W     3909.76 GF     127.0     
+ 1900 MHz (Cap)                 44°C       63°C       47.53W     4494.33 GF     96.9      
+ 2100 MHz (Full Dynamic Boost)  46°C       67°C       56.25W     4643.88 GF     83.7      
+
+✅ ALL BENCHMARKS COMPLETED SUCCESSFULLY.
+============================================================
+ Data saved to:
+ 📄 Log (Dated)    : /mnt/core/os-configs/benchmark/results/gpu_bench_2026-11-07_results.txt
+ 📄 Log (Latest)   : /mnt/core/os-configs/benchmark/results/gpu_bench_results.txt
+ 📊 CSV (Dated)    : /mnt/core/os-configs/benchmark/results/gpu_bench_2026-11-07_data.csv
+ 📊 CSV (Latest)   : /mnt/core/os-configs/benchmark/results/gpu_bench_data.csv
+============================================================

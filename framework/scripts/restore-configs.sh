@@ -131,7 +131,12 @@ restore_section() {
 
             echo "  Restoring: $file_src -> $file_dest"
             if [[ "$is_system" == "true" ]]; then
-                mkdir -p "$(dirname "$file_dest")"
+                local dest_dir
+                dest_dir="$(dirname "$file_dest")"
+                if [[ ! -d "$dest_dir" ]]; then
+                    mkdir -p "$dest_dir"
+                    apply_default_permissions "$dest_dir" "true"
+                fi
                 cp -a "$file_src" "$file_dest"
                 apply_default_permissions "$file_dest" "true"
             else
