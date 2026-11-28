@@ -1,13 +1,14 @@
-    [Unit]
-    Description=Restore User Power Profile on Startup
-    After=tuned.service tuned-ppd.service
+[Unit]
+Description=Restore User Power Profile on Startup
+After=multi-user.target graphical.target
 
-    [Service]
-    Type=simple
-    Environment="SUDO_USER=aniketkumartripathi"
-    ExecStart=/mnt/core/os-configs/user-configs/custom/bin/power-profile.sh restore
-    TimeoutSec=15s
-    RemainAfterExit=yes
+[Service]
+Type=simple
+Environment="SUDO_USER=aniketkumartripathi"
+ExecStartPre=/usr/bin/sleep 2
+ExecStart=/mnt/core/os-configs/user-configs/custom/bin/power-profile.sh restore
+TimeoutSec=15s
+RemainAfterExit=yes
 
-    [Install]
-    WantedBy=multi-user.target
+[Install]
+WantedBy=graphical.target

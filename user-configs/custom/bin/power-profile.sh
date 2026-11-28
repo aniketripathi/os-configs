@@ -286,22 +286,13 @@ apply_profile() {
     echo "$target_boost" > "$CPU_BOOST_PATH" 2>/dev/null \
         || echo "Warning: Failed to write boost=$target_boost" >&2
 
-    # 3. Apply CPU Governor and Frequency Cap
-    for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
-        [[ -f "$g" ]] && echo "powersave" > "$g" 2>/dev/null || true
-    done
-    if command -v cpupower >/dev/null 2>&1; then
-        cpupower frequency-set -u "$target_freq" >/dev/null 2>&1 \
-            || echo "Warning: cpupower failed to set $target_freq" >&2
-    fi
-
-    # 4. Apply EPP Silicon Bias across all cores
+    # 3. Apply EPP Silicon Bias across all cores
     local f
     for f in /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do
         [[ -f "$f" ]] && echo "$target_epp" > "$f" 2>/dev/null || true
     done
 
-    # 5. Apply GPU Frequency Limit (if NVIDIA GPU is present)
+    # 4. Apply GPU Frequency Limit (if NVIDIA GPU is present)
     new_gpu_display="N/A (no GPU)"
     if has_nvidia_gpu; then
         local num_gpu
@@ -314,6 +305,34 @@ apply_profile() {
         new_gpu_display=$(format_gpu_display "$target_gpu_raw")
     fi
 
+    # 5. Settle delay to let firmware/ACPI boost events complete before locking frequency
+    sleep 0.2
+
+    # 6. Apply CPU Governor and Frequency Cap (Enforced LAST so ACPI/boost cannot overwrite it)
+    for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
+        [[ -f "$g" ]] && echo "powersave" > "$g" 2>/dev/null || true
+    done
+    local target_khz
+    target_khz=$(echo "$target_freq" | grep -o -E '^[0-9]+' | awk '{print $1 * 1000}')
+    if [[ -n "$target_khz" ]]; then
+        for max_f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_max_freq; do
+            [[ -f "$max_f" ]] && echo "$target_khz" > "$max_f" 2>/dev/null || true
+        done
+    fi
+    if command -v cpupower >/dev/null 2>&1; then
+        cpupower frequency-set -u "$target_freq" >/dev/null 2>&1 \
+            || echo "Warning: cpupower failed to set $target_freq" >&2
+    fi
+
+    # 7. Verification: re-assert sysfs if kernel/firmware reverted scaling_max_freq
+    local live_check_khz
+    live_check_khz=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq 2>/dev/null || echo "0")
+    if [[ -n "$target_khz" && "$live_check_khz" -ne "$target_khz" ]]; then
+        for max_f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_max_freq; do
+            [[ -f "$max_f" ]] && echo "$target_khz" > "$max_f" 2>/dev/null || true
+        done
+    fi
+
     # 6. Persist runtime state to XDG state file
     mkdir -p "$STATE_DIR"
     cat > "$STATE_FILE" << EOF
@@ -323,10 +342,15 @@ EOF
     chown -R "${ACTUAL_USER}:${ACTUAL_USER}" "$STATE_DIR" 2>/dev/null || true
     chmod 644 "$STATE_FILE" 2>/dev/null || true
 
+    # Capture verified new max frequency
+    local new_freq_khz new_freq_mhz
+    new_freq_khz=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq 2>/dev/null || echo "0")
+    new_freq_mhz=$(( new_freq_khz / 1000 ))
+
     # Transition output (old -> new for every parameter)
     echo "Switched to [${target_profile^^}] profile:"
     echo "  ACPI  : $old_acpi -> $target_acpi"
-    echo "  CPU   : ${old_freq_mhz}MHz -> $target_freq (boost: $old_boost -> $target_boost)"
+    echo "  CPU   : ${old_freq_mhz}MHz -> ${new_freq_mhz}MHz (boost: $old_boost -> $target_boost)"
     echo "  EPP   : $old_epp -> $target_epp"
     echo "  GPU   : $old_gpu_display -> $new_gpu_display"
 }
