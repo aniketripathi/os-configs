@@ -1,14 +1,14 @@
 [Unit]
-Description=Restore User Power Profile on Startup
-After=multi-user.target graphical.target
+Description=Restore User Power Profile on Startup and Resume
+RequiresMountsFor=/mnt/core
+After=multi-user.target display-manager.service suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
 
 [Service]
-Type=simple
+Type=oneshot
 Environment="SUDO_USER=aniketkumartripathi"
 ExecStartPre=/usr/bin/sleep 2
 ExecStart=/mnt/core/os-configs/user-configs/custom/bin/power-profile.sh restore
-TimeoutSec=15s
-RemainAfterExit=yes
+TimeoutSec=20s
 
 [Install]
-WantedBy=graphical.target
+WantedBy=graphical.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
