@@ -1,14 +1,14 @@
 [Unit]
 Description=Restore User Power Profile on Startup and Resume
-RequiresMountsFor=/mnt/core
-After=multi-user.target display-manager.service suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+RequiresMountsFor=/mnt/core /home
+After=multi-user.target display-manager.service nvidia-powerd.service nvidia-resume.service suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
 
 [Service]
 Type=oneshot
 Environment="SUDO_USER=aniketkumartripathi"
 ExecStartPre=/usr/bin/sleep 2
 ExecStart=/mnt/core/os-configs/user-configs/custom/bin/power-profile.sh restore
-TimeoutSec=20s
+TimeoutSec=30s
 
 [Install]
 WantedBy=graphical.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target

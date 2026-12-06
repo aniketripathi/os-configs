@@ -143,13 +143,13 @@ validate_freq() {
 
 validate_gpu_freq() {
     local gpu_str="$1"
-    if [[ "$gpu_str" == "0" || -z "$gpu_str" ]]; then
+    if [[ "$gpu_str" == "0" || "$gpu_str" == "auto" || -z "$gpu_str" ]]; then
         return 0
     fi
     local num_val
     num_val=$(echo "$gpu_str" | grep -o -E '^[0-9]+' || echo "")
     if [[ -z "$num_val" ]]; then
-        echo "Error: Invalid GPU frequency format '$gpu_str'. Must be e.g. 1200MHz or 0" >&2
+        echo "Error: Invalid GPU frequency format '$gpu_str'. Must be e.g. 1200MHz, 0, or auto" >&2
         return 1
     fi
     return 0
@@ -178,6 +178,10 @@ validate_boost() {
 # Formats a raw gpu_freq config value (e.g. "1200MHz" or "0") into a human-readable display string.
 format_gpu_display() {
     local raw="$1"
+    if [[ "$raw" == "auto" ]]; then
+        echo "auto (Driver-managed)"
+        return 0
+    fi
     local num
     num=$(echo "$raw" | grep -o -E '^[0-9]+' || echo "0")
     if [[ "$num" -eq 0 ]]; then
@@ -216,10 +220,23 @@ show_status() {
     echo "  Boost       : $cur_boost (available: 0, 1)"
     echo "  EPP         : $cur_epp (available: $cur_epp_avail)"
     if has_nvidia_gpu; then
-        local cur_gpu_mhz max_gpu_mhz
-        cur_gpu_mhz=$(nvidia-smi --query-gpu=clocks.current.graphics --format=csv,noheader,nounits 2>/dev/null | tr -d ' ' || echo "0")
-        max_gpu_mhz=$(nvidia-smi --query-gpu=clocks.max.graphics --format=csv,noheader,nounits 2>/dev/null | tr -d ' ' || echo "N/A")
+        local gpu_csv cur_gpu_mhz max_gpu_mhz pwr_draw pwr_enf pwr_def pwr_max nv_powerd_state
+        gpu_csv=$(nvidia-smi --query-gpu=clocks.current.graphics,clocks.max.graphics,power.draw,enforced.power.limit,power.default_limit,power.max_limit --format=csv,noheader,nounits 2>/dev/null | head -n 1 || echo "")
+        IFS=',' read -r cur_gpu_mhz max_gpu_mhz pwr_draw pwr_enf pwr_def pwr_max <<< "${gpu_csv// /}"
+        cur_gpu_mhz="${cur_gpu_mhz:-0}"
+        max_gpu_mhz="${max_gpu_mhz:-N/A}"
+        pwr_draw="${pwr_draw:-N/A}"
+        pwr_enf="${pwr_enf:-N/A}"
+        pwr_def="${pwr_def:-N/A}"
+        pwr_max="${pwr_max:-N/A}"
+        nv_powerd_state=$(systemctl is-active nvidia-powerd.service 2>/dev/null || true)
+        if [[ "$nv_powerd_state" != "active" ]]; then
+            local nv_enabled
+            nv_enabled=$(systemctl is-enabled nvidia-powerd.service 2>/dev/null || true)
+            [[ -n "$nv_enabled" ]] && nv_powerd_state="${nv_powerd_state:-inactive} (${nv_enabled})"
+        fi
         echo "  GPU Clock   : Current: ${cur_gpu_mhz}MHz (max boost: ${max_gpu_mhz}MHz)"
+        echo "  GPU Power   : ${pwr_draw}W (enforced: ${pwr_enf}W / default: ${pwr_def}W / max: ${pwr_max}W, nvidia-powerd: ${nv_powerd_state})"
     fi
     echo "  Power Source: $pwr_src"
 }
@@ -242,9 +259,9 @@ apply_profile() {
     # Per-profile fallback defaults (used when key is absent from config file)
     local default_acpi default_freq default_boost default_epp default_gpu
     case "$target_profile" in
-        quiet)       default_acpi="low-power";  default_freq="3300MHz"; default_boost="0"; default_epp="power";               default_gpu="1200MHz" ;;
-        balanced)    default_acpi="balanced";    default_freq="3500MHz"; default_boost="1"; default_epp="balance_performance"; default_gpu="1650MHz" ;;
-        performance) default_acpi="performance"; default_freq="3750MHz"; default_boost="1"; default_epp="balance_performance"; default_gpu="0"       ;;
+        quiet)       default_acpi="low-power";  default_freq="3300MHz"; default_boost="0"; default_epp="power";               default_gpu="auto" ;;
+        balanced)    default_acpi="balanced";    default_freq="3500MHz"; default_boost="1"; default_epp="balance_performance"; default_gpu="auto" ;;
+        performance) default_acpi="performance"; default_freq="3750MHz"; default_boost="1"; default_epp="balance_performance"; default_gpu="auto" ;;
     esac
 
     # Read all values from config (one get_config_val call per key, profile name as section)
@@ -282,7 +299,11 @@ apply_profile() {
     echo "$target_acpi" > "$ACPI_PROFILE_PATH" 2>/dev/null \
         || echo "Warning: Failed to write $target_acpi to $ACPI_PROFILE_PATH" >&2
 
-    # 2. Apply CPU Boost
+    # 2. Apply CPU Governor and Boost before settling
+    local g
+    for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
+        [[ -f "$g" ]] && echo "powersave" > "$g" 2>/dev/null || true
+    done
     echo "$target_boost" > "$CPU_BOOST_PATH" 2>/dev/null \
         || echo "Warning: Failed to write boost=$target_boost" >&2
 
@@ -292,9 +313,10 @@ apply_profile() {
         [[ -f "$f" ]] && echo "$target_epp" > "$f" 2>/dev/null || true
     done
 
-    # 4. Apply GPU Frequency Limit (if NVIDIA GPU is present)
-    new_gpu_display="N/A (no GPU)"
-    if has_nvidia_gpu; then
+    # 4. Apply GPU Frequency Limit (only when gpu_freq is not 'auto')
+    if [[ "$target_gpu_raw" == "auto" ]]; then
+        new_gpu_display=$(format_gpu_display "$target_gpu_raw")
+    elif has_nvidia_gpu; then
         local num_gpu
         num_gpu=$(echo "$target_gpu_raw" | grep -o -E '^[0-9]+' || echo "0")
         if [[ "$num_gpu" -eq 0 ]]; then
@@ -303,34 +325,35 @@ apply_profile() {
             nvidia-smi -lgc 0,"$num_gpu" >/dev/null 2>&1 || true
         fi
         new_gpu_display=$(format_gpu_display "$target_gpu_raw")
+    else
+        new_gpu_display="N/A (no GPU)"
     fi
 
-    # 5. Settle delay to let firmware/ACPI boost events complete before locking frequency
+    # 5. Settle delay to let firmware/ACPI/boost transitions complete before locking ceiling
     sleep 0.2
 
-    # 6. Apply CPU Governor and Frequency Cap (Enforced LAST so ACPI/boost cannot overwrite it)
-    for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
-        [[ -f "$g" ]] && echo "powersave" > "$g" 2>/dev/null || true
-    done
+    # 6. Apply CPU Frequency Cap across all cores (Enforced LAST so ACPI/boost cannot overwrite it)
     local target_khz
     target_khz=$(echo "$target_freq" | grep -o -E '^[0-9]+' | awk '{print $1 * 1000}')
     if [[ -n "$target_khz" ]]; then
+        local max_f
         for max_f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_max_freq; do
             [[ -f "$max_f" ]] && echo "$target_khz" > "$max_f" 2>/dev/null || true
         done
-    fi
-    if command -v cpupower >/dev/null 2>&1; then
-        cpupower frequency-set -u "$target_freq" >/dev/null 2>&1 \
-            || echo "Warning: cpupower failed to set $target_freq" >&2
-    fi
 
-    # 7. Verification: re-assert sysfs if kernel/firmware reverted scaling_max_freq
-    local live_check_khz
-    live_check_khz=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq 2>/dev/null || echo "0")
-    if [[ -n "$target_khz" && "$live_check_khz" -ne "$target_khz" ]]; then
+        # 7. Verification: re-assert sysfs on any core where kernel/firmware reverted scaling_max_freq
+        local drifted=0
         for max_f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_max_freq; do
-            [[ -f "$max_f" ]] && echo "$target_khz" > "$max_f" 2>/dev/null || true
+            if [[ -f "$max_f" ]] && [[ "$(cat "$max_f" 2>/dev/null || echo "0")" -ne "$target_khz" ]]; then
+                drifted=1
+                break
+            fi
         done
+        if [[ "$drifted" -eq 1 ]]; then
+            for max_f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_max_freq; do
+                [[ -f "$max_f" ]] && echo "$target_khz" > "$max_f" 2>/dev/null || true
+            done
+        fi
     fi
 
     # 6. Persist runtime state to XDG state file
@@ -372,10 +395,10 @@ restore_on_boot() {
         fi
     fi
 
-    # During boot the NVIDIA driver may not be loaded yet; temporarily override
-    # has_nvidia_gpu to use wait_for_nvidia so we don't silently skip GPU setup.
-    # We patch by wrapping apply_profile's GPU step via a local driver-wait.
-    if command -v nvidia-smi >/dev/null 2>&1 && ! nvidia-smi >/dev/null 2>&1; then
+    # Wait for NVIDIA only if the target profile explicitly manages GPU clocks
+    local target_gpu_cfg
+    target_gpu_cfg=$(get_config_val "$target_profile" "gpu_freq" "auto")
+    if [[ "$target_gpu_cfg" != "auto" ]] && command -v nvidia-smi >/dev/null 2>&1 && ! nvidia-smi >/dev/null 2>&1; then
         echo "Note: Waiting for NVIDIA driver to become ready (up to 10s)..." >&2
         wait_for_nvidia || echo "Warning: NVIDIA driver not ready after 10s \u2014 GPU clock will not be applied." >&2
     fi
