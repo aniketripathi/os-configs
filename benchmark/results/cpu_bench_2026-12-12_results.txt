@@ -1,0 +1,113 @@
+============================================================
+ DYNAMIC CPU BENCHMARK & TELEMETRY
+ Saturday 12 December 2026 06:21:37 PM IST
+ CPU  : AMD Ryzen 5 5600H with Radeon Graphics (12 Threads)
+ GPU  : NVIDIA GeForce RTX 3050 Laptop GPU
+ Host : Linux-PC | Kernel: 7.3.6-300.fc45.x86_64
+ Tests Scheduled: 5 Targets (3300 3550 3800 4050 4281 MHz)
+============================================================
+
+⏳ Cooldown 60s before: Target: 3300MHz (No Boost)
+   End of cooldown — CPU: 41.1°C (was: 57.8°C)
+
+============================================================
+ TEST: 3300 MHz (No Boost)
+============================================================
+   Pre-test — CPU: 40.9°C | Freq: 1750 MHz
+   Starting 7zip benchmark (120s)...
+
+   ┌─ Start Temp    : 40.9°C
+   ├─ Peak Temp     : 57.1°C
+   ├─ End Temp      : 55.2°C
+   ├─ Peak Pkg Pwr  : 20.93W
+   ├─ Avg Pkg Pwr   : 18.89W
+   ├─ 7z Rating     : 43638 MIPS
+   └─ Efficiency    : 2310.1 MIPS/W
+
+⏳ Cooldown 60s before: Target: 3550MHz (Cap)
+   End of cooldown — CPU: 40.2°C (was: 55.2°C)
+
+============================================================
+ TEST: 3550 MHz (Cap)
+============================================================
+   Pre-test — CPU: 40.1°C | Freq: 2034 MHz
+   Starting 7zip benchmark (120s)...
+
+   ┌─ Start Temp    : 40.0°C
+   ├─ Peak Temp     : 61.8°C
+   ├─ End Temp      : 61.8°C
+   ├─ Peak Pkg Pwr  : 25.25W
+   ├─ Avg Pkg Pwr   : 22.90W
+   ├─ 7z Rating     : 46462 MIPS
+   └─ Efficiency    : 2028.9 MIPS/W
+
+⏳ Cooldown 60s before: Target: 3800MHz (Cap)
+   End of cooldown — CPU: 39.2°C (was: 61.8°C)
+
+============================================================
+ TEST: 3800 MHz (Cap)
+============================================================
+   Pre-test — CPU: 39.0°C | Freq: 2093 MHz
+   Starting 7zip benchmark (120s)...
+
+   ┌─ Start Temp    : 39.0°C
+   ├─ Peak Temp     : 65.8°C
+   ├─ End Temp      : 65.6°C
+   ├─ Peak Pkg Pwr  : 31.78W
+   ├─ Avg Pkg Pwr   : 28.55W
+   ├─ 7z Rating     : 48772 MIPS
+   └─ Efficiency    : 1708.3 MIPS/W
+
+⏳ Cooldown 60s before: Target: 4050MHz (Cap)
+   End of cooldown — CPU: 39.6°C (was: 65.6°C)
+
+============================================================
+ TEST: 4050 MHz (Cap)
+============================================================
+   Pre-test — CPU: 39.2°C | Freq: 1922 MHz
+   Starting 7zip benchmark (120s)...
+
+   ┌─ Start Temp    : 39.2°C
+   ├─ Peak Temp     : 73.0°C
+   ├─ End Temp      : 72.1°C
+   ├─ Peak Pkg Pwr  : 41.67W
+   ├─ Avg Pkg Pwr   : 37.16W
+   ├─ 7z Rating     : 51034 MIPS
+   └─ Efficiency    : 1373.3 MIPS/W
+
+⏳ Cooldown 60s before: Target: 4281MHz (Full Boost)
+   End of cooldown — CPU: 38.6°C (was: 72.1°C)
+
+============================================================
+ TEST: 4281 MHz (Full Boost)
+============================================================
+   Pre-test — CPU: 38.4°C | Freq: 1848 MHz
+   Starting 7zip benchmark (120s)...
+
+   ┌─ Start Temp    : 38.4°C
+   ├─ Peak Temp     : 79.9°C
+   ├─ End Temp      : 79.4°C
+   ├─ Peak Pkg Pwr  : 47.80W
+   ├─ Avg Pkg Pwr   : 43.18W
+   ├─ 7z Rating     : 51826 MIPS
+   └─ Efficiency    : 1200.2 MIPS/W
+
+============================================================
+ SUMMARY
+============================================================
+ Test                           Start°C   Peak°C    PeakPwr    MIPS       MIPS/W    
+ ----                           -------    ------     -------    ----       ------    
+ 3300 MHz (No Boost)            40.9°C     57.1°C     20.93W     43638      2310.1    
+ 3550 MHz (Cap)                 40.0°C     61.8°C     25.25W     46462      2028.9    
+ 3800 MHz (Cap)                 39.0°C     65.8°C     31.78W     48772      1708.3    
+ 4050 MHz (Cap)                 39.2°C     73.0°C     41.67W     51034      1373.3    
+ 4281 MHz (Full Boost)          38.4°C     79.9°C     47.80W     51826      1200.2    
+
+✅ ALL BENCHMARKS COMPLETED SUCCESSFULLY.
+============================================================
+ Data saved to:
+ 📄 Log (Dated)    : /mnt/core/os-configs/benchmark/results/cpu_bench_2026-12-12_results.txt
+ 📄 Log (Latest)   : /mnt/core/os-configs/benchmark/results/cpu_bench_results.txt
+ 📊 CSV (Dated)    : /mnt/core/os-configs/benchmark/results/cpu_bench_2026-12-12_data.csv
+ 📊 CSV (Latest)   : /mnt/core/os-configs/benchmark/results/cpu_bench_data.csv
+============================================================

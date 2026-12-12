@@ -29,8 +29,8 @@ alias nvidia-run='env __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvid
 # --- Multi-Aspect Power & Thermal Profile Management ---
 # 3 Available Profiles (defined in custom/power-profiles.conf):
 #   1. 'quiet'       - Low-Power ACPI, 3300 MHz (No Boost), Power EPP
-#   2. 'balanced'    - Balanced ACPI, 3500 MHz (Boost Enabled), Balance_Performance EPP
-#   3. 'performance' - Performance ACPI, 3750 MHz (Sweet Spot), Balance_Performance EPP
+#   2. 'balanced'    - Balanced ACPI, 3750 MHz (Boost Enabled), Balance_Performance EPP
+#   3. 'performance' - Performance ACPI, 3950 MHz (Boost Enabled), Balance_Performance EPP
 alias mode-quiet='sudo /mnt/core/os-configs/user-configs/custom/bin/power-profile.sh quiet'
 alias mode-balanced='sudo /mnt/core/os-configs/user-configs/custom/bin/power-profile.sh balanced'
 alias mode-performance='sudo /mnt/core/os-configs/user-configs/custom/bin/power-profile.sh performance'

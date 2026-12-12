@@ -260,8 +260,8 @@ apply_profile() {
     local default_acpi default_freq default_boost default_epp default_gpu
     case "$target_profile" in
         quiet)       default_acpi="low-power";  default_freq="3300MHz"; default_boost="0"; default_epp="power";               default_gpu="auto" ;;
-        balanced)    default_acpi="balanced";    default_freq="3500MHz"; default_boost="1"; default_epp="balance_performance"; default_gpu="auto" ;;
-        performance) default_acpi="performance"; default_freq="3750MHz"; default_boost="1"; default_epp="balance_performance"; default_gpu="auto" ;;
+        balanced)    default_acpi="balanced";    default_freq="3750MHz"; default_boost="1"; default_epp="balance_performance"; default_gpu="auto" ;;
+        performance) default_acpi="performance"; default_freq="3950MHz"; default_boost="1"; default_epp="balance_performance"; default_gpu="auto" ;;
     esac
 
     # Read all values from config (one get_config_val call per key, profile name as section)

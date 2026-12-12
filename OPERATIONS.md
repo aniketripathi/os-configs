@@ -302,9 +302,9 @@ Power profiles are defined declaratively in `user-configs/custom/power-profiles.
 
 | Command / Alias | Sudo Required? | Description |
 | :--- | :--- | :--- |
-| `mode-quiet` | Yes (`sudo`) | Switch to Quiet Profile (`low-power` ACPI, 3300 MHz CPU, 1200 MHz GPU cap, boost off, power EPP). |
-| `mode-balanced` | Yes (`sudo`) | Switch to Balanced Profile (`balanced` ACPI, 3500 MHz CPU, 1650 MHz GPU cap, boost enabled, balance_performance EPP). |
-| `mode-performance` | Yes (`sudo`) | Switch to Performance Profile (`performance` ACPI, 3750 MHz CPU, unconstrained GPU boost, aggressive fan curve). |
+| `mode-quiet` | Yes (`sudo`) | Switch to Quiet Profile (`low-power` ACPI, 3300 MHz CPU, auto GPU, boost off, power EPP). |
+| `mode-balanced` | Yes (`sudo`) | Switch to Balanced Profile (`balanced` ACPI, 3750 MHz CPU, auto GPU, boost enabled, balance_performance EPP). |
+| `mode-performance` | Yes (`sudo`) | Switch to Performance Profile (`performance` ACPI, 3950 MHz CPU, auto GPU, aggressive fan curve). |
 | `mode-status` | No | Display detailed multi-aspect status, active values, hardware limits, and available choices. |
 | `power-profile.sh status` | No | Direct CLI command to inspect current power profile status and available hardware options. |
 | `sudo power-profile.sh <quiet\|balanced\|performance>` | Yes | Direct CLI command to switch power profile and display transition details. |

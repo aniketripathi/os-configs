@@ -1,118 +1,118 @@
 ============================================================
  DYNAMIC GPU CUDA BENCHMARK & TELEMETRY
- Saturday 07 November 2026 04:46:35 PM IST
+ Saturday 12 December 2026 06:05:41 PM IST
  GPU  : NVIDIA GeForce RTX 3050 Laptop GPU
  VRAM : 4096 MB GDDR6
- Host : Linux-PC | Driver: 615.78.08
+ Host : Linux-PC | Driver: 620.73.04
  Mode : performance
  Tests Scheduled: 5 Targets (1200 1450 1650 1900 2100 MHz)
 ============================================================
 
 [Stage 1: Memory & PCIe Bus Bandwidth Test]
- • PCIe Host-to-Device Bandwidth : 6.05 GB/s
- • Dedicated GDDR6 VRAM Speed     : 171.18 GB/s
+ • PCIe Host-to-Device Bandwidth : 5.32 GB/s
+ • Dedicated GDDR6 VRAM Speed     : 171.02 GB/s
 
 ⏳ Cooldown 60s before: Target: 1200MHz (Quiet Floor)
-   End of cooldown — GPU: 39°C (was: 43°C)
+   End of cooldown — GPU: 30.19°C (was: 33.56°C)
 
 ============================================================
  TEST: 1200 MHz (Quiet Floor)
 ============================================================
-   Pre-test — GPU: 39°C | Clock: 210 MHz
+   Pre-test — GPU: 30.09°C | Clock: 210 MHz
    Starting CUDA compute benchmark (120s)...
 
-   ┌─ Start Temp    : 39°C
-   ├─ Peak Temp     : 50°C
-   ├─ End Temp      : 50°C
-   ├─ Peak Power    : 20.07W
-   ├─ Avg Power     : 19.79W
-   ├─ FP32 Compute  : 2843.81 GFLOPS
-   └─ Efficiency    : 143.6 GF/W
+   ┌─ Start Temp    : 30.09°C
+   ├─ Peak Temp     : 42.81°C
+   ├─ End Temp      : 42.66°C
+   ├─ Peak Power    : 19.18W
+   ├─ Avg Power     : 18.85W
+   ├─ FP32 Compute  : 2843.73 GFLOPS
+   └─ Efficiency    : 150.8 GF/W
 
 ⏳ Cooldown 60s before: Target: 1450MHz (Cap)
-   End of cooldown — GPU: 43°C (was: 49°C)
+   End of cooldown — GPU: 33.91°C (was: 41.72°C)
 
 ============================================================
  TEST: 1450 MHz (Cap)
 ============================================================
-   Pre-test — GPU: 43°C | Clock: 210 MHz
+   Pre-test — GPU: 33.91°C | Clock: 210 MHz
    Starting CUDA compute benchmark (120s)...
 
-   ┌─ Start Temp    : 43°C
-   ├─ Peak Temp     : 51°C
-   ├─ End Temp      : 50°C
-   ├─ Peak Power    : 24.76W
-   ├─ Avg Power     : 24.33W
-   ├─ FP32 Compute  : 3430.20 GFLOPS
-   └─ Efficiency    : 140.9 GF/W
+   ┌─ Start Temp    : 33.91°C
+   ├─ Peak Temp     : 44.16°C
+   ├─ End Temp      : 43.75°C
+   ├─ Peak Power    : 23.69W
+   ├─ Avg Power     : 23.50W
+   ├─ FP32 Compute  : 3430.15 GFLOPS
+   └─ Efficiency    : 145.9 GF/W
 
 ⏳ Cooldown 60s before: Target: 1650MHz (Cap)
-   End of cooldown — GPU: 43°C (was: 49°C)
+   End of cooldown — GPU: 34.53°C (was: 42.38°C)
 
 ============================================================
  TEST: 1650 MHz (Cap)
 ============================================================
-   Pre-test — GPU: 43°C | Clock: 210 MHz
+   Pre-test — GPU: 34.38°C | Clock: 210 MHz
    Starting CUDA compute benchmark (120s)...
 
-   ┌─ Start Temp    : 43°C
-   ├─ Peak Temp     : 55°C
-   ├─ End Temp      : 54°C
-   ├─ Peak Power    : 31.02W
-   ├─ Avg Power     : 30.78W
-   ├─ FP32 Compute  : 3909.76 GFLOPS
-   └─ Efficiency    : 127.0 GF/W
+   ┌─ Start Temp    : 34.38°C
+   ├─ Peak Temp     : 47.22°C
+   ├─ End Temp      : 46.62°C
+   ├─ Peak Power    : 30.52W
+   ├─ Avg Power     : 30.18W
+   ├─ FP32 Compute  : 3909.35 GFLOPS
+   └─ Efficiency    : 129.5 GF/W
 
 ⏳ Cooldown 60s before: Target: 1900MHz (Cap)
-   End of cooldown — GPU: 44°C (was: 52°C)
+   End of cooldown — GPU: 34.78°C (was: 44.62°C)
 
 ============================================================
  TEST: 1900 MHz (Cap)
 ============================================================
-   Pre-test — GPU: 44°C | Clock: 210 MHz
+   Pre-test — GPU: 34.69°C | Clock: 210 MHz
    Starting CUDA compute benchmark (120s)...
 
-   ┌─ Start Temp    : 44°C
-   ├─ Peak Temp     : 63°C
-   ├─ End Temp      : 63°C
-   ├─ Peak Power    : 47.53W
-   ├─ Avg Power     : 46.34W
-   ├─ FP32 Compute  : 4494.33 GFLOPS
-   └─ Efficiency    : 96.9 GF/W
+   ┌─ Start Temp    : 34.72°C
+   ├─ Peak Temp     : 52.69°C
+   ├─ End Temp      : 52.53°C
+   ├─ Peak Power    : 45.40W
+   ├─ Avg Power     : 44.56W
+   ├─ FP32 Compute  : 4494.40 GFLOPS
+   └─ Efficiency    : 100.8 GF/W
 
 ⏳ Cooldown 60s before: Target: 2100MHz (Full Dynamic Boost)
-   End of cooldown — GPU: 46°C (was: 59°C)
+   End of cooldown — GPU: 35.97°C (was: 49.62°C)
 
 ============================================================
  TEST: 2100 MHz (Full Dynamic Boost)
 ============================================================
-   Pre-test — GPU: 46°C | Clock: 210 MHz
+   Pre-test — GPU: 35.66°C | Clock: 210 MHz
    Starting CUDA compute benchmark (120s)...
 
-   ┌─ Start Temp    : 46°C
-   ├─ Peak Temp     : 67°C
-   ├─ End Temp      : 67°C
-   ├─ Peak Power    : 56.25W
-   ├─ Avg Power     : 55.47W
-   ├─ FP32 Compute  : 4643.88 GFLOPS
-   └─ Efficiency    : 83.7 GF/W
+   ┌─ Start Temp    : 35.66°C
+   ├─ Peak Temp     : 57.28°C
+   ├─ End Temp      : 57.19°C
+   ├─ Peak Power    : 54.49W
+   ├─ Avg Power     : 53.87W
+   ├─ FP32 Compute  : 4683.53 GFLOPS
+   └─ Efficiency    : 86.9 GF/W
 
 ============================================================
  SUMMARY
 ============================================================
  Test                           Start°C   Peak°C    PeakPwr    FP32 Compute   Efficiency
  ----                           -------    ------     -------    ------------   ----------
- 1200 MHz (Quiet Floor)         39°C       50°C       20.07W     2843.81 GF     143.6     
- 1450 MHz (Cap)                 43°C       51°C       24.76W     3430.20 GF     140.9     
- 1650 MHz (Cap)                 43°C       55°C       31.02W     3909.76 GF     127.0     
- 1900 MHz (Cap)                 44°C       63°C       47.53W     4494.33 GF     96.9      
- 2100 MHz (Full Dynamic Boost)  46°C       67°C       56.25W     4643.88 GF     83.7      
+ 1200 MHz (Quiet Floor)         30.09°C    42.81°C    19.18W     2843.73 GF     150.8     
+ 1450 MHz (Cap)                 33.91°C    44.16°C    23.69W     3430.15 GF     145.9     
+ 1650 MHz (Cap)                 34.38°C    47.22°C    30.52W     3909.35 GF     129.5     
+ 1900 MHz (Cap)                 34.72°C    52.69°C    45.40W     4494.40 GF     100.8     
+ 2100 MHz (Full Dynamic Boost)  35.66°C    57.28°C    54.49W     4683.53 GF     86.9      
 
 ✅ ALL BENCHMARKS COMPLETED SUCCESSFULLY.
 ============================================================
  Data saved to:
- 📄 Log (Dated)    : /mnt/core/os-configs/benchmark/results/gpu_bench_2026-11-07_results.txt
+ 📄 Log (Dated)    : /mnt/core/os-configs/benchmark/results/gpu_bench_2026-12-12_results.txt
  📄 Log (Latest)   : /mnt/core/os-configs/benchmark/results/gpu_bench_results.txt
- 📊 CSV (Dated)    : /mnt/core/os-configs/benchmark/results/gpu_bench_2026-11-07_data.csv
+ 📊 CSV (Dated)    : /mnt/core/os-configs/benchmark/results/gpu_bench_2026-12-12_data.csv
  📊 CSV (Latest)   : /mnt/core/os-configs/benchmark/results/gpu_bench_data.csv
 ============================================================
