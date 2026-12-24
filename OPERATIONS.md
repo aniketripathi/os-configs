@@ -23,6 +23,7 @@ This document provides a quick reference of essential commands for managing the 
   - [5.2 Process and Resource Usage](#52-process-and-resource-usage)
   - [5.3 Disk Usage](#53-disk-usage)
   - [5.4 System Logs (Journalctl)](#54-system-logs-journalctl)
+  - [5.5 Secondary Mounts & fstab Resilience](#55-secondary-mounts--fstab-resilience)
 - [6. Advanced GPU and CPU configuration](#6-advanced-gpu-and-cpu-configuration)
   - [6.1 GPU Switching and Offloading](#61-gpu-switching-and-offloading)
   - [6.2 Power Profiles and CPU Scaling](#62-power-profiles-and-cpu-scaling)
@@ -240,6 +241,8 @@ Key behaviours:
 | `pgrep -a rclone` | Verify if any active Rclone synchronization or mount process is currently running. |
 | `systemctl status mnt-core-gdrive.mount` | Inspect systemd status for the dynamically managed Google Drive mount point. |
 
+The `/etc/fstab` entry for Google Drive is managed by `framework/scripts/rclone-setup.sh` using `RCLONE_MOUNT_OPTIONS` from `lib/layout.env` and always enforces `nofail` and `_netdev`.
+
 ---
 
 ### 5. System Diagnostics
@@ -284,6 +287,23 @@ Key behaviours:
 | `journalctl -xe` | Recent logs with explanations. |
 | `journalctl -f` | Follow logs live. |
 | `journalctl --disk-usage` | Total space used by the journal. |
+
+#### 5.5 Secondary Mounts & fstab Resilience
+
+All managed secondary/custom mounts (`/mnt/core`, `/mnt/library`, `/mnt/temp`, `/mnt/core/gdrive`) must always include the `nofail` mount option in `/etc/fstab` so Fedora never drops into emergency mode during boot if a partition table glitches or a drive/partition is missing. Never add `nofail` to the `/` root mount.
+
+- **Local secondary partitions (`core`, `library`, `temp`)**: Reconciled by `sudo bash framework/scripts/update-fstab.sh` using `PARTITION_MOUNT_OPTIONS="defaults,noatime,nofail"` from `lib/layout.env` (and automatically adds `nofail` to existing entries if missing).
+- **Cloud mount (`gdrive`)**: Reconciled by `sudo bash framework/scripts/rclone-setup.sh` using `RCLONE_MOUNT_OPTIONS` from `lib/layout.env` (always enforces `nofail`).
+- **Verification**: `sudo bash framework/scripts/verify-setup.sh` checks that all managed `/etc/fstab` entries exist and include `nofail`.
+
+Expected `/etc/fstab` entries for managed secondary mounts:
+
+```text
+LABEL=core /mnt/core ext4 defaults,noatime,nofail 0 2
+LABEL=library /mnt/library ext4 defaults,noatime,nofail 0 2
+LABEL=temp /mnt/temp ext4 defaults,noatime,nofail 0 2
+gdrive: /mnt/core/gdrive rclone rw,nofail,allow_other,allow_non_empty,_netdev,args2env,... 0 0
+```
 
 ---
 

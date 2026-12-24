@@ -251,16 +251,24 @@ validate_default_configs_and_fstab() {
 
     if [[ -f "/etc/fstab" ]]; then
         local missing_labels=0
+        local missing_nofail=0
         for mnt in "$CORE_MNT" "$LIBRARY_MNT" "$TEMP_MNT"; do
             local label="${mnt##*/}"
-            if ! grep -E "^LABEL=${label}[[:space:]]" /etc/fstab > /dev/null; then
+            if ! grep -qE "^LABEL=${label}[[:space:]]" /etc/fstab; then
                 missing_labels=$((missing_labels + 1))
+            else
+                local opts
+                opts=$(awk -v lbl="LABEL=${label}" '$1 == lbl { print $4; exit }' /etc/fstab || true)
+                if [[ ",${opts}," != *",nofail,"* ]]; then
+                    missing_nofail=$((missing_nofail + 1))
+                fi
             fi
         done
-        if [[ $missing_labels -eq 0 ]]; then
-            report_ok "fstab contains correct partition labels."
+        if [[ $missing_labels -eq 0 && $missing_nofail -eq 0 ]]; then
+            report_ok "fstab contains correct partition labels with 'nofail' option."
         else
-            report_missing "fstab is missing $missing_labels partition label configurations."
+            [[ $missing_labels -gt 0 ]] && report_missing "fstab is missing $missing_labels partition label configurations."
+            [[ $missing_nofail -gt 0 ]] && report_missing "fstab has $missing_nofail managed partition(s) missing the 'nofail' option."
         fi
     else
         report_missing "/etc/fstab does not exist."

@@ -303,13 +303,15 @@ If you are using this framework for the first time, you may not have any customi
     install -D /mnt/core/os-configs/init/configs/identity.env.default /mnt/core/os-configs/keys/identity.env
     ```
 
-- The live `lib/layout.env` file defines environment variables specifying directory and file paths.
+- The live `lib/layout.env` file defines environment variables specifying directory paths, mount points (`CORE_MNT`, `LIBRARY_MNT`, `TEMP_MNT`, `GDRIVE_DIR`), partition mount options (`PARTITION_MOUNT_OPTIONS="defaults,noatime,nofail"`), and rclone mount options (`RCLONE_MOUNT_OPTIONS`, which includes `nofail`).
 
 - Once your configurations and mount points are updated in `layout.env`, run the fstab automation script using `sudo` to create directories, set correct ownership and permissions (750), and finalize entries in `/etc/fstab`:
 
     ```shell
     sudo /mnt/core/os-configs/framework/scripts/update-fstab.sh
     ```
+
+  ℹ️ Note: All managed secondary/custom mounts (`core`, `library`, `temp`, `gdrive`) always include `nofail` (e.g., `defaults,noatime,nofail` for ext4 partitions) so Fedora never drops into emergency mode during boot if a partition table glitches or a drive/partition is missing. Never add `nofail` to the `/` root mount.
 
 - To load the identity keys and sensitive environment variables, source the `identity.env` file in your shell or script:
 
@@ -437,16 +439,18 @@ rclone config
 
 The Google Drive mount is configured with optimized caching and streaming parameters. These settings are defined in `lib/layout.env` under the `RCLONE_MOUNT_OPTIONS` variable:
 
+- `nofail`: Ensures boot continues normally without dropping into emergency mode if the remote mount is unavailable.
+- `_netdev`: Defers mounting until network connectivity is available.
 - `vfs_cache_mode=full`: Enables full local caching of reads and writes for reliability.
 - `vfs_cache_max_size=15G`: Sets the local cache size limit to 15 GB.
 - `vfs_cache_max_age=8760h`: Specifies cache retention duration (8760 hours/1 year).
 - `dir_cache_time=8760h`: Caches directory listings locally for faster access.
 
-If you want to customize these parameters (e.g., to decrease the cache size or adjust buffer options), update the `RCLONE_MOUNT_OPTIONS` variable inside `lib/layout.env` before running the setup script. Since your configurations are backed up, your customized mount options will be preserved across reinstallations.
+If you want to customize these parameters (e.g., to decrease the cache size or adjust buffer options), update the `RCLONE_MOUNT_OPTIONS` variable inside `lib/layout.env` before running the setup script. Keep `nofail` included (and `rclone-setup.sh` enforces `nofail` automatically if omitted). Since your configurations are backed up, your customized mount options will be preserved across reinstallations.
 
 #### 7.3 Mount the Directory and Update fstab
 
-Add the rclone mount configuration to fstab:
+Add the rclone mount configuration (including `nofail`) to `/etc/fstab`:
 
 ```shell
 sudo bash /mnt/core/os-configs/framework/scripts/rclone-setup.sh

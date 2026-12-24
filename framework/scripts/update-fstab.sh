@@ -12,6 +12,12 @@ require_root
 FSTAB="/etc/fstab"
 mount_paths=("$CORE_MNT" "$LIBRARY_MNT" "$TEMP_MNT")
 
+# Always guarantee 'nofail' on managed secondary partitions so missing drives never trigger emergency mode
+mount_opts="${PARTITION_MOUNT_OPTIONS:-defaults,noatime,nofail}"
+if [[ ",${mount_opts}," != *",nofail,"* ]]; then
+    mount_opts="${mount_opts},nofail"
+fi
+
 # --- Execution sequence ---
 echo "=== Reconciling /etc/fstab with layout mounts ==="
 echo ""
@@ -44,15 +50,29 @@ for mount_path in "${mount_paths[@]}"; do
     # Note: Assumes ext4 data partitions as documented in README Section 1
     if grep -qE "^LABEL=${label}[[:space:]]" "$FSTAB"; then
         existing_mount=$(awk -v lbl="LABEL=${label}" '$1 == lbl { print $2; exit }' "$FSTAB" || true)
-        if [[ "$existing_mount" == "$mount_path" ]]; then
-            echo "  OK: fstab entry already correct."
-        else
+        existing_opts=$(awk -v lbl="LABEL=${label}" '$1 == lbl { print $4; exit }' "$FSTAB" || true)
+        entry_updated=false
+
+        if [[ "$existing_mount" != "$mount_path" ]]; then
             echo "  Mount point changed: ${existing_mount} -> ${mount_path}"
             sed -i -E "s|^(LABEL=${label}[[:space:]]+)[^[:space:]]+|\1${mount_path}|" "$FSTAB"
+            entry_updated=true
+        fi
+
+        if [[ ",${existing_opts}," != *",nofail,"* ]]; then
+            echo "  Adding missing 'nofail' option to fstab entry for LABEL=${label}."
+            if [[ -n "$existing_opts" ]]; then
+                sed -i -E "s|^(LABEL=${label}[[:space:]]+[^[:space:]]+[[:space:]]+[^[:space:]]+[[:space:]]+)([^[:space:]]+)|\1\2,nofail|" "$FSTAB"
+            fi
+            entry_updated=true
+        fi
+
+        if ! $entry_updated; then
+            echo "  OK: fstab entry already correct."
         fi
     else
         echo "  Adding fstab entry: LABEL=${label} -> ${mount_path}"
-        echo "LABEL=${label} ${mount_path} ext4 defaults,noatime 0 2" >> "$FSTAB"
+        echo "LABEL=${label} ${mount_path} ext4 ${mount_opts} 0 2" >> "$FSTAB"
     fi
     echo ""
 done
